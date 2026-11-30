@@ -452,6 +452,18 @@ own words, you understand the slice.
 - **Say it back:** a redirect that has to keep the `#fragment` has to
   happen in the browser, because the fragment never leaves it.
 
+### 28. Keeping the Free-plan projects awake — 2026-11-30
+
+- Supabase warned that the dev project would be paused for inactivity.
+  Free projects pause after seven quiet days; deploys only touch the
+  database when something merges.
+- A scheduled workflow reads one row from `public_counts` on both hosted
+  projects daily, with the public keys from `config.js` and no secret. A
+  test keeps the workflow's URLs and keys equal to `config.js`.
+- **Say it back:** "activity" to Supabase means a query reaching Postgres.
+  One tiny read a day, through the same door the landing page uses, is
+  all it takes.
+
 ## Rebalancing into Alex's repos later
 
 Stories normally live in `Alexleop33/secret-santa-product` and PRs close

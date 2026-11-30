@@ -1,0 +1,47 @@
+# Keeps the two hosted Supabase projects from being paused.
+#
+# Supabase pauses a Free-plan project after seven days with no database
+# activity, and a paused project means a site that loads but can't sign
+# anyone in or show a single family. Deploys only touch the database when
+# something merges, which can easily be more than a week apart in a quiet
+# stretch of the season. So this runs every day and reads one row from each
+# project through the public API, exactly as the landing page does.
+#
+# The URLs and keys below are the publishable ones from public/config.js,
+# public by design; tests/keep-awake.test.js fails if they drift apart.
+# The query reads public_counts, a view anyone may read, so this needs no
+# secret and no GitHub environment. A failed read fails the run, which is
+# the point: a red run here means a project is paused or broken.
+name: Keep awake
+
+on:
+  schedule:
+    # Daily at 06:07 UTC; an odd minute so it doesn't queue behind everyone's
+    # on-the-hour jobs. GitHub may delay scheduled runs by some minutes.
+    - cron: "7 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: dev
+            url: https://wiobafdpmzzrzzqavjbf.supabase.co
+            key: sb_publishable_vOsuTZRKh3_3pTpoXYm2Jw_4SzWW_31
+          - name: prod
+            url: https://drmbknjbaigfvhxobpav.supabase.co
+            key: sb_publishable_HaETiLCEGJVYXi5RtPN41g_uxANrVCv
+    name: ${{ matrix.name }}
+    steps:
+      - name: Read one row from public_counts
+        env:
+          URL: ${{ matrix.url }}
+          KEY: ${{ matrix.key }}
+        run: |
+          body=$(curl --silent --show-error --fail --max-time 30 \
+            "$URL/rest/v1/public_counts?select=*&limit=1" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "${{ matrix.name }} answered: $body"

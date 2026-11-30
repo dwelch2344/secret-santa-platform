@@ -500,6 +500,28 @@ alone or deleted.
 
 ---
 
+## Keeping the projects awake — *Nothing to do; know it exists*
+
+Supabase pauses a **Free-plan** project after seven days with no database
+activity. A paused project means a site that loads but can't sign anyone
+in or show a family, and a warning email a few days before.
+
+`.github/workflows/keep-awake.yml` reads one row from `public_counts` on
+both hosted projects every morning, which counts as activity. It needs no
+secret: the URLs and publishable keys are the public ones from
+`public/config.js`, and a unit test fails if the two files drift apart.
+
+- A red *Keep awake* run means a project is paused or unreachable: open
+  the Supabase dashboard and press *Restore*, then re-run the workflow.
+  <https://github.com/dwelch2344/secret-santa-platform/actions/workflows/keep-awake.yml>
+- If a project is ever upgraded to Pro, it no longer pauses; the ping is
+  harmless and stays.
+- GitHub disables scheduled workflows in a repository with no commits for
+  60 days. One push, or *Enable workflow* in the Actions tab, turns it
+  back on. Over the quiet weeks of a drive that is the thing to remember.
+
+---
+
 ## The retention purge — *Human, once, after the drive closes*
 
 Sixty days after the drive closes (Feb 12, 2027 for the 2026 drive) the
